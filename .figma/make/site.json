@@ -1,0 +1,10 @@
+{
+  "description": "A refined personal brand platform showcasing a serial entrepreneur's ventures, insights, and speaking availability. Designed to attract speaking engagements, partnerships, and strategic inquiries through editorial storytelling and curated professional content.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
