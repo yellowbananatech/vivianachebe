@@ -183,7 +183,7 @@ const ventures = [
   {
     number: "04",
     name: "Pruned Hills Realty",
-    role: "Founder & CEO",
+    role: "Creative Director",
     description:
       "Real estate asset management, short-lets and Airbnb operations, and property positioning across Abuja and Lagos, Nigeria.",
     problem:
@@ -286,6 +286,8 @@ function InquiryDrawer({ open, onClose, initialContext }: InquiryProps) {
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [selectedTopic, setSelectedTopic] = useState<InquiryTopicId>(initialContext.topicId);
+  const [fullName, setFullName] = useState("");
+  const [workEmail, setWorkEmail] = useState("");
   const [organisationEvent, setOrganisationEvent] = useState(initialContext.organisationEvent);
   const [message, setMessage] = useState(initialContext.message);
 
@@ -298,6 +300,8 @@ function InquiryDrawer({ open, onClose, initialContext }: InquiryProps) {
     setSubmitting(false);
     setErrorMessage("");
     setSelectedTopic(initialContext.topicId);
+    setFullName("");
+    setWorkEmail("");
     setOrganisationEvent(initialContext.organisationEvent);
     setMessage(initialContext.message);
   }, [initialContext, open]);
@@ -314,20 +318,19 @@ function InquiryDrawer({ open, onClose, initialContext }: InquiryProps) {
     event.preventDefault();
     setErrorMessage("");
 
-    const formData = new FormData(event.currentTarget);
-    const fullName = String(formData.get("name") ?? "").trim();
-    const workEmail = String(formData.get("email") ?? "").trim();
+    const trimmedFullName = fullName.trim();
+    const trimmedWorkEmail = workEmail.trim();
     const topicLabel =
       inquiryTopicOptions.find((topic) => topic.id === selectedTopic)?.label ?? "General inquiry";
     const trimmedOrganisationEvent = organisationEvent.trim();
     const trimmedMessage = message.trim();
 
-    if (!fullName || !workEmail || !trimmedOrganisationEvent || !trimmedMessage) {
+    if (!trimmedFullName || !trimmedWorkEmail || !trimmedOrganisationEvent || !trimmedMessage) {
       setErrorMessage("Please complete each field before sending.");
       return;
     }
 
-    if (!isValidEmail(workEmail)) {
+    if (!isValidEmail(trimmedWorkEmail)) {
       setErrorMessage("Please enter a valid work email.");
       return;
     }
@@ -335,8 +338,8 @@ function InquiryDrawer({ open, onClose, initialContext }: InquiryProps) {
     setSubmitting(true);
 
     const { error } = await supabase.from("inquiries").insert({
-      full_name: fullName,
-      work_email: workEmail,
+      full_name: trimmedFullName,
+      work_email: trimmedWorkEmail,
       organisation_event: `${topicLabel} — ${trimmedOrganisationEvent}`,
       message: `Topic: ${topicLabel}\n\n${trimmedMessage}`,
       source_page: inquiryContexts[selectedTopic].sourcePage,
@@ -400,7 +403,14 @@ function InquiryDrawer({ open, onClose, initialContext }: InquiryProps) {
               </label>
               <label>
                 Your name
-                <input required name="name" placeholder="Full name" disabled={submitting} />
+                <input
+                  required
+                  name="name"
+                  placeholder="Full name"
+                  value={fullName}
+                  onChange={(event) => setFullName(event.target.value)}
+                  disabled={submitting}
+                />
               </label>
               <label>
                 Work email
@@ -409,6 +419,8 @@ function InquiryDrawer({ open, onClose, initialContext }: InquiryProps) {
                   name="email"
                   type="email"
                   placeholder="name@organisation.com"
+                  value={workEmail}
+                  onChange={(event) => setWorkEmail(event.target.value)}
                   disabled={submitting}
                 />
               </label>

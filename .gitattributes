@@ -21,6 +21,7 @@
 /public/assets/*.png -filter -diff -merge -text
 /public/assets/*.jpg -filter -diff -merge -text
 /public/assets/*.jpeg -filter -diff -merge -text
+/public/favicon.ico -filter -diff -merge -text
 
 # ---------------------------------------------------------------------------
 # Video
