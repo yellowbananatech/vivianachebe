@@ -630,7 +630,7 @@ export default function App() {
       <main>
         <section className="hero section-pad" id="home">
           <div className="hero-copy">
-            <p className="eyebrow">Vivian O. Achebe • Kigali, Rwanda</p>
+            <p className="eyebrow">Vivian O. Achebe (Veev) • Kigali, Rwanda</p>
             <h1>
               Onye kwe,
               <br />
@@ -638,8 +638,9 @@ export default function App() {
             </h1>
             <p className="hero-translation">When you decide, your destiny aligns.</p>
             <p className="hero-intro">
-              I build ventures, shape brands, and create the systems that help meaningful ideas
-              move. My work is an invitation to choose your direction—and build from conviction.
+              Vivian Achebe is a brand & growth strategist, product engineer, and entrepreneur
+              building Veevly, Wakapadi, Organica Beauty, and Pruned Hills Realty. Her work is an
+              invitation to choose your direction—and build from conviction.
             </p>
             <div className="hero-actions">
               <button
@@ -655,7 +656,7 @@ export default function App() {
             </div>
             <div className="hero-footnote">
               <span>01</span>
-              <p>Entrepreneur · Brand & Growth Strategist · Engineer</p>
+              <p>Brand & Growth Strategist · Product Engineer · Entrepreneur</p>
             </div>
           </div>
           <figure className="hero-portrait">
@@ -726,8 +727,8 @@ export default function App() {
               <h2>Ideas, made tangible.</h2>
             </div>
             <p className="section-note">
-              Across product, beauty, and modern African experiences, Veev builds brands that are
-              useful, specific, and ready to endure.
+              Across Veevly, Wakapadi, Organica Beauty, and Pruned Hills Realty, Vivian O. Achebe
+              builds brands that are useful, specific, and ready to endure.
             </p>
           </div>
           <div className="venture-list">
@@ -829,8 +830,9 @@ export default function App() {
             </div>
             <div className="speaking-intro">
               <p>
-                Veev brings warm authority, practical frameworks, and a builder&apos;s perspective
-                to conversations about agency, growth, leadership, and the future.
+                Vivian O. Achebe (Veev) brings warm authority, practical frameworks, and a
+                builder&apos;s perspective to 2027 speaking engagements on agency, growth,
+                leadership, and the future.
               </p>
               <button
                 className="button button-light"
@@ -913,8 +915,8 @@ export default function App() {
               <h2 id="portfolio-heading">Strategy that moves.</h2>
             </div>
             <p className="section-note">
-              Brand direction, growth systems, product thinking, and advisory for ideas ready to
-              become institutions.
+              Brand direction, growth systems, product thinking, and advisory from Vivian Achebe
+              for ideas ready to become institutions.
             </p>
           </div>
           <div className="portfolio-grid">
@@ -950,8 +952,9 @@ export default function App() {
             <h2 id="press-heading">For conversations that deserve more depth.</h2>
             <div>
               <p>
-                Available for select interviews and commentary on entrepreneurship, African
-                innovation, brand building, intentional leadership, and modern ambition.
+                Vivian O. Achebe is available for select interviews and commentary on
+                entrepreneurship, African innovation, brand building, intentional leadership, and
+                modern ambition.
               </p>
               <button
                 className="text-link"
