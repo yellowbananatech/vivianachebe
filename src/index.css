@@ -73,9 +73,11 @@
 .brand-mark {
   width: 70px;
   height: 50px;
+  display: block;
   overflow: hidden;
   background: none;
   border: 0;
+  text-decoration: none;
 }
 .brand-mark img {
   width: 83px;
@@ -88,15 +90,16 @@
   align-items: center;
   gap: clamp(20px, 3vw, 52px);
 }
-.nav-links button {
+.nav-links a {
   position: relative;
   border: 0;
   background: none;
   color: var(--plum);
   font-size: 14px;
   font-weight: 500;
+  text-decoration: none;
 }
-.nav-links button::after {
+.nav-links a::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -108,8 +111,8 @@
     left 0.25s ease,
     right 0.25s ease;
 }
-.nav-links button:hover::after,
-.nav-links button.active::after {
+.nav-links a:hover::after,
+.nav-links a.active::after {
   left: 0;
   right: 0;
 }
@@ -997,11 +1000,11 @@
     visibility: visible;
     transform: translateY(0);
   }
-  .nav-links button {
+  .nav-links a {
     padding: 14px;
     text-align: left;
   }
-  .nav-links button::after {
+  .nav-links a::after {
     display: none;
   }
   .menu-button {

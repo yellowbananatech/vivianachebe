@@ -1,7 +1,48 @@
 import { FormEvent, useState } from "react";
 import { supabase } from "./lib/supabase";
 
-const navItems = ["Home", "About", "Ventures", "Insights", "Speaking", "Lifestyle", "Contact"];
+const navItems = [
+  { label: "Home", id: "home" },
+  { label: "About", id: "about" },
+  { label: "Ventures", id: "ventures" },
+  { label: "Insights", id: "insights" },
+  { label: "Speaking", id: "speaking" },
+  { label: "Lifestyle", id: "lifestyle" },
+  { label: "Contact", id: "contact" },
+];
+
+const socialLinks = [
+  {
+    platform: "LinkedIn",
+    url: "https://www.linkedin.com/in/vivianachebe/",
+    ariaLabel: "Visit Vivian Achebe on LinkedIn",
+  },
+  {
+    platform: "YouTube",
+    url: "https://www.youtube.com/@therealveev",
+    ariaLabel: "Visit Vivian Achebe on YouTube",
+  },
+  {
+    platform: "Instagram",
+    url: "https://www.instagram.com/therealveev",
+    ariaLabel: "Visit Vivian Achebe on Instagram",
+  },
+  {
+    platform: "X",
+    url: "https://x.com/therealveev",
+    ariaLabel: "Visit Vivian Achebe on X",
+  },
+  {
+    platform: "Snapchat",
+    url: "https://www.snapchat.com/@therealveev",
+    ariaLabel: "Visit Vivian Achebe on Snapchat",
+  },
+  {
+    platform: "TikTok",
+    url: "https://www.tiktok.com/@therealveev",
+    ariaLabel: "Visit Vivian Achebe on TikTok",
+  },
+];
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -206,9 +247,8 @@ export default function App() {
     setNewsletterMessage("You're subscribed.");
   }
 
-  function goTo(id: string) {
+  function closeMenu() {
     setMenuOpen(false);
-    document.getElementById(id.toLowerCase())?.scrollIntoView({ behavior: "smooth" });
   }
 
   const insights = [
@@ -244,22 +284,24 @@ export default function App() {
     <div className="site-shell">
       <header className="site-header">
         <nav className="nav-wrap" aria-label="Primary navigation">
-          <button
+          <a
             className="brand-mark"
-            onClick={() => goTo("home")}
+            href="#home"
+            onClick={closeMenu}
             aria-label="Vivian Achebe, home"
           >
-            <img src="/assets/va-ligature.png" alt="" />
-          </button>
+            <img src="/assets/va-ligature.png" alt="Vivian Achebe VA ligature logo" />
+          </a>
           <div className={`nav-links ${menuOpen ? "is-open" : ""}`}>
             {navItems.map((item) => (
-              <button
-                key={item}
-                onClick={() => goTo(item)}
-                className={item === "Home" ? "active" : ""}
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={closeMenu}
+                className={item.id === "home" ? "active" : ""}
               >
-                {item}
-              </button>
+                {item.label}
+              </a>
             ))}
           </div>
           <button
@@ -292,9 +334,13 @@ export default function App() {
                 Book Veev for 2027 <Arrow />
                 <br />
               </button>
-              <button className="text-link" onClick={() => goTo("about")}>
+              <a
+                className="text-link"
+                href="#about"
+                onClick={closeMenu}
+              >
                 Enter the world of Veev <Arrow />
-              </button>
+              </a>
             </div>
             <div className="hero-footnote">
               <span>01</span>
@@ -305,7 +351,7 @@ export default function App() {
             <div className="portrait-frame">
               <img
                 src="/assets/vivian-portrait.jpg"
-                alt="Portrait of Vivian O. Achebe, entrepreneur and brand strategist based in Kigali"
+                alt="Portrait of Vivian O. Achebe, Veev, entrepreneur, product engineer, and brand strategist based in Kigali"
               />
               <span className="portrait-caption">Veev, in her element</span>
             </div>
@@ -478,9 +524,9 @@ export default function App() {
                 </div>
                 <h3>{insight.title}</h3>
                 <p>{insight.excerpt}</p>
-                <button className="text-link">
+                <a className="text-link" href="#newsletter">
                   Read the perspective <Arrow />
-                </button>
+                </a>
               </article>
             ))}
           </div>
@@ -686,11 +732,17 @@ export default function App() {
           </div>
         </div>
         <div className="footer-bottom">
-          <img src="/assets/va-ligature.png" alt="VA" />
+          <img src="/assets/va-ligature.png" alt="Vivian Achebe VA ligature logo" />
           <div className="social-links" aria-label="Social media">
-            {["YouTube", "LinkedIn", "Instagram", "Snapchat", "TikTok", "X"].map((platform) => (
-              <a href="#home" key={platform}>
-                {platform}
+            {socialLinks.map((social) => (
+              <a
+                href={social.url}
+                key={social.platform}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={social.ariaLabel}
+              >
+                {social.platform}
               </a>
             ))}
           </div>

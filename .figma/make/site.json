@@ -1,7 +1,14 @@
 {
-  "description": "A refined personal brand platform showcasing a serial entrepreneur's ventures, insights, and speaking availability. Designed to attract speaking engagements, partnerships, and strategic inquiries through editorial storytelling and curated professional content.",
+  "title": "Vivian Achebe (Veev) | Brand Strategist, Product Engineer & 2027 Speaker",
+  "description": "Vivian Achebe (Veev) is a Kigali-based brand and growth strategist, product engineer, and serial entrepreneur building Veevly, Wakapadi, Organica Beauty, and Pruned Hills Realty while booking select 2027 speaking engagements.",
   "robots": {
-    "index": false
+    "index": true
+  },
+  "icons": {
+    "icon": "/favicon.ico?v=2"
+  },
+  "openGraph": {
+    "image": "https://vivianachebe.com/assets/vivian-portrait-crop.jpg"
   },
   "accessibility": {
     "addBypassLinks": false,

@@ -1,4 +1,4 @@
-import { defineConfig, type HtmlTagDescriptor, type Plugin } from "vite";
+import { defineConfig, loadEnv, type HtmlTagDescriptor, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import fs from "node:fs";
@@ -10,6 +10,8 @@ import siteConfiguration from "./.figma/make/site.json";
 export default defineConfig(({ mode }) => {
   // .figma/make/deploy-preview passes `--mode development` for cached-preview builds.
   const emitSourcemaps = mode === "development";
+  const env = loadEnv(mode, process.cwd(), "");
+  const googleSiteVerification = env.VITE_GOOGLE_SITE_VERIFICATION?.trim() ?? "";
 
   return {
     base: process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL}/` : "/",
@@ -25,6 +27,7 @@ export default defineConfig(({ mode }) => {
       figmaErrorOverlayReplay(),
       figmaMissedUpdateReload(),
       figmaReactRefreshBoundaryFallback(),
+      googleSearchConsoleVerification(googleSiteVerification),
       figmaMakeKitPlugin({ storiesGlob: "/src/**/*.stories.{ts,tsx,js,jsx}" }),
       figmaLinkedPackageSourcemaps(),
     ],
@@ -48,6 +51,23 @@ export default defineConfig(({ mode }) => {
     },
   };
 });
+
+function googleSearchConsoleVerification(content: string): Plugin {
+  return {
+    name: "google-search-console-verification",
+    transformIndexHtml() {
+      if (!content) return [];
+
+      return [
+        {
+          tag: "meta",
+          attrs: { name: "google-site-verification", content },
+          injectTo: "head",
+        },
+      ];
+    },
+  };
+}
 
 type FigmaSiteConfiguration = {
   title?: string;
@@ -86,6 +106,15 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
   }
   function replaceHtmlCommentSlot(html: string, slotName: string, content: string): string {
     return html.replace(`<!-- ${slotName} -->`, content);
+  }
+  function hasMetaName(html: string, name: string): boolean {
+    return new RegExp(`<meta\\s+[^>]*name=["']${name}["']`, "i").test(html);
+  }
+  function hasMetaProperty(html: string, property: string): boolean {
+    return new RegExp(`<meta\\s+[^>]*property=["']${property}["']`, "i").test(html);
+  }
+  function hasLinkRel(html: string, rel: string): boolean {
+    return new RegExp(`<link\\s+[^>]*rel=["']${rel}["']`, "i").test(html);
   }
 
   const title = config.title ?? "Figma Make App";
@@ -133,31 +162,31 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
         result = replaceHtmlCommentSlot(result, "figma:body-end", bodyEnd);
 
         const tags: HtmlTagDescriptor[] = [];
-        if (description) {
+        if (description && !hasMetaName(result, "description")) {
           tags.push({
             tag: "meta",
             attrs: { name: "description", content: description },
             injectTo: "head",
           });
         }
-        if (config.robots?.index === false) {
+        if (config.robots?.index === false && !hasMetaName(result, "robots")) {
           tags.push({
             tag: "meta",
             attrs: { name: "robots", content: "noindex, nofollow" },
             injectTo: "head",
           });
         }
-        if (favicon) {
+        if (favicon && !hasLinkRel(result, "icon")) {
           tags.push({ tag: "link", attrs: { rel: "icon", href: favicon }, injectTo: "head" });
         }
-        if (title) {
+        if (title && !hasMetaProperty(result, "og:title")) {
           tags.push({
             tag: "meta",
             attrs: { property: "og:title", content: title },
             injectTo: "head",
           });
         }
-        if (description) {
+        if (description && !hasMetaProperty(result, "og:description")) {
           tags.push({
             tag: "meta",
             attrs: { property: "og:description", content: description },
@@ -165,23 +194,27 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
           });
         }
         if (socialImage) {
-          tags.push(
-            {
+          if (!hasMetaProperty(result, "og:image")) {
+            tags.push({
               tag: "meta",
               attrs: { property: "og:image", content: socialImage },
               injectTo: "head",
-            },
-            {
+            });
+          }
+          if (!hasMetaName(result, "twitter:card")) {
+            tags.push({
               tag: "meta",
               attrs: { name: "twitter:card", content: "summary_large_image" },
               injectTo: "head",
-            },
-            {
+            });
+          }
+          if (!hasMetaName(result, "twitter:image")) {
+            tags.push({
               tag: "meta",
               attrs: { name: "twitter:image", content: socialImage },
               injectTo: "head",
-            },
-          );
+            });
+          }
         }
 
         if (googleAnalyticsId) {
