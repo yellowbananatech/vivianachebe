@@ -1,4 +1,4 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { supabase } from "./lib/supabase";
 
 const navItems = [
@@ -50,6 +50,218 @@ function isValidEmail(email: string) {
   return emailPattern.test(email);
 }
 
+type InquiryTopicId =
+  | "speaking-2027"
+  | "partnerships"
+  | "brand-growth"
+  | "press-media"
+  | "media-kit"
+  | "essay-agency"
+  | "essay-sustainable-growth"
+  | "essay-human-judgment";
+
+type InquiryContext = {
+  topicId: InquiryTopicId;
+  organisationEvent: string;
+  message: string;
+  sourcePage: string;
+};
+
+type ReaderContent = {
+  eyebrow: string;
+  category?: string;
+  date?: string;
+  title: string;
+  body: string[];
+  inquiryContext?: InquiryContext;
+};
+
+const inquiryTopicOptions: { id: InquiryTopicId; label: string }[] = [
+  { id: "speaking-2027", label: "2027 speaking" },
+  { id: "partnerships", label: "Partnerships & advisory" },
+  { id: "brand-growth", label: "Brand & growth strategy" },
+  { id: "press-media", label: "Press & media" },
+  { id: "media-kit", label: "Media kit request" },
+  { id: "essay-agency", label: "Essay topic: agency and conviction" },
+  { id: "essay-sustainable-growth", label: "Essay topic: sustainable growth" },
+  { id: "essay-human-judgment", label: "Essay topic: human judgment" },
+];
+
+const inquiryContexts: Record<InquiryTopicId, InquiryContext> = {
+  "speaking-2027": {
+    topicId: "speaking-2027",
+    organisationEvent: "2027 speaking inquiry",
+    message:
+      "I would like to explore booking Vivian for a 2027 speaking engagement. Please share the event format, audience, location, date, and what success would look like.",
+    sourcePage: "homepage_speaking",
+  },
+  partnerships: {
+    topicId: "partnerships",
+    organisationEvent: "Partnerships & advisory inquiry",
+    message:
+      "I would like to discuss a partnership or advisory opportunity with Vivian. Please share the idea, timeline, and what kind of strategic support you are looking for.",
+    sourcePage: "footer_partnerships_advisory",
+  },
+  "brand-growth": {
+    topicId: "brand-growth",
+    organisationEvent: "Brand & growth strategy inquiry",
+    message:
+      "I would like support with brand direction, positioning, growth systems, or go-to-market strategy. Please share the current stage of the brand and the outcome you want to create.",
+    sourcePage: "footer_brand_growth_strategy",
+  },
+  "press-media": {
+    topicId: "press-media",
+    organisationEvent: "Press & media inquiry",
+    message:
+      "I would like to request an interview, commentary, or press conversation with Vivian. Please share the outlet, deadline, topic, and format.",
+    sourcePage: "footer_press_media",
+  },
+  "media-kit": {
+    topicId: "media-kit",
+    organisationEvent: "Media kit request",
+    message:
+      "I would like to request Vivian's media kit. Please share the publication, opportunity, deadline, and any specific materials needed.",
+    sourcePage: "press_media_kit",
+  },
+  "essay-agency": {
+    topicId: "essay-agency",
+    organisationEvent: "Inquiry about agency and conviction",
+    message:
+      'I read "The discipline of deciding before the world agrees" and would like to explore this topic for a conversation, workshop, or collaboration.',
+    sourcePage: "insight_agency_conviction",
+  },
+  "essay-sustainable-growth": {
+    topicId: "essay-sustainable-growth",
+    organisationEvent: "Inquiry about sustainable growth",
+    message:
+      'I read "Build the company your future self can still live inside" and would like to discuss sustainable growth, capacity, and leadership design.',
+    sourcePage: "insight_sustainable_growth",
+  },
+  "essay-human-judgment": {
+    topicId: "essay-human-judgment",
+    organisationEvent: "Inquiry about human judgment and technology",
+    message:
+      'I read "Human judgment is still the strategy" and would like to discuss judgment, innovation, and technology strategy.',
+    sourcePage: "insight_human_judgment",
+  },
+};
+
+const defaultInquiryContext = inquiryContexts["speaking-2027"];
+
+const ventures = [
+  {
+    number: "01",
+    name: "Veevly",
+    role: "Head of Brand & Product",
+    description:
+      "An energy-adaptive wellness app shaped through identity, a values-led product vision, and community growth mechanics.",
+    problem: "Closes the gap between personal energy, daily intention, and sustainable well-being.",
+    tag: "Product & lifestyle",
+    url: "https://veevly.space",
+  },
+  {
+    number: "02",
+    name: "Wakapadi",
+    role: "Brand & Growth Strategist",
+    description:
+      "Luxury travel, relocation, and a 2027 high-ticket growth roadmap across African and global experiences.",
+    problem: "Makes premium mobility more trusted, connected, and culturally intelligent.",
+    tag: "Travel & global mobility",
+    url: "https://mywakapadi.com",
+  },
+  {
+    number: "03",
+    name: "Organica Beauty",
+    role: "Brand Director",
+    description:
+      "A sustainable natural personal care identity with quiet-luxury packaging and e-commerce optimization.",
+    problem:
+      "Bridges effective natural care, elevated presentation, and a seamless digital path to purchase.",
+    tag: "Beauty & wellness",
+    url: "https://www.instagram.com/shop.organica/",
+  },
+  {
+    number: "04",
+    name: "Pruned Hills Realty",
+    role: "Founder & CEO",
+    description:
+      "Real estate asset management, short-lets and Airbnb operations, and property positioning across Abuja and Lagos, Nigeria.",
+    problem:
+      "Solves fragmented asset maintenance, under-optimized rental performance, and stakeholder coordination gaps. Nominee, Outstanding Realtor of the Year 2020.",
+    tag: "Real estate & hospitality",
+    url: "https://www.instagram.com/prunedhills/",
+  },
+];
+
+const insights = [
+  {
+    category: "Leadership & Strategy",
+    date: "08.14.26",
+    title: "The discipline of deciding before the world agrees",
+    excerpt:
+      "Why the best strategic decisions often begin as a quiet commitment to a standard no one else can yet see.",
+    body: [
+      "There is a quiet interval before a decision becomes obvious to everyone else. In that interval, the work is not persuasion. It is practice. You hold the shape of the future before the room has language for it.",
+      "The discipline is not stubbornness. It is the willingness to gather evidence, test your assumptions, and still protect the original signal from being diluted by every passing opinion. Great strategy often begins as a standard: this is what we will build, this is who it must serve, this is what we will refuse.",
+      "When the world finally agrees, the decision can look inevitable. It rarely was. It was made durable by repetition, by small operational choices, and by the courage to move before consensus arrived.",
+    ],
+    inquiryContext: inquiryContexts["essay-agency"],
+  },
+  {
+    category: "Entrepreneurship & Business",
+    date: "06.02.26",
+    title: "Build the company your future self can still live inside",
+    excerpt:
+      "A case for designing growth around capacity, clarity, and the life you actually intend to keep.",
+    body: [
+      "Growth is not only a revenue question. It is an architecture question. What kind of life does the business require from the person building it, and can that life be sustained when the applause gets louder?",
+      "The healthiest companies are designed with capacity in mind. They have rhythms, decision rights, and standards that do not depend on constant personal overextension. They make room for ambition without turning the founder into the emergency system.",
+      "To build well is to ask earlier: what must be true for this company to grow without consuming the person it was meant to liberate? The answer is usually less glamorous than scale, but far more powerful: clarity, boundaries, and a system that can breathe.",
+    ],
+    inquiryContext: inquiryContexts["essay-sustainable-growth"],
+  },
+  {
+    category: "Technology & Innovation",
+    date: "03.19.26",
+    title: "Human judgment is still the strategy",
+    excerpt:
+      "Technology can accelerate a system. It cannot decide which future is worth accelerating toward.",
+    body: [
+      "Technology is a multiplier, not a compass. It can compress time, widen access, and reveal patterns faster than our hands ever could. But speed is not the same as direction.",
+      "The question leaders must keep asking is not simply what can be automated, but what should be protected. Taste, ethics, context, care, and consequence still live in human judgment. Without them, innovation becomes motion without meaning.",
+      "The strongest technology strategies do not remove people from the center. They give people better leverage for the decisions only people can make: what matters, who is served, and what future is worth building.",
+    ],
+    inquiryContext: inquiryContexts["essay-human-judgment"],
+  },
+];
+
+const journalNotes = [
+  {
+    title: "A quiet morning in Kigali",
+    eyebrow: "Journal 01",
+    body: [
+      "Kigali mornings have a way of arriving without force. The light moves gently over the hills, the city gathers itself, and the day begins with a kind of composed permission.",
+      "Some mornings are for ambition. Others are for listening to the life that holds the ambition. Coffee, stillness, a short walk, a small list, and the reminder that pace is also a strategy.",
+    ],
+  },
+  {
+    title: "The ambition to be well",
+    eyebrow: "Journal 02",
+    body: [
+      "Well-being is not a retreat from ambition. It is the condition that lets ambition mature. A body that is ignored eventually becomes part of the business model, and it always collects its debt.",
+      "To be well is to build with enough self-respect to remain present for the life you are working so hard to shape.",
+    ],
+  },
+  {
+    title: "What travel teaches the strategist",
+    eyebrow: "Journal 03",
+    body: [
+      "Travel sharpens the eye because it interrupts assumption. A different street, meal, language, or rhythm reminds the strategist that people do not live inside our frameworks.",
+      "The best ideas often arrive when the mind is slightly displaced. You notice what is missing, what is possible, and what your own environment had taught you to stop seeing.",
+    ],
+  },
+];
+
 const Arrow = () => (
   <svg aria-hidden="true" viewBox="0 0 24 24" className="arrow-icon">
     <path d="M5 12h14M14 7l5 5-5 5" />
@@ -66,12 +278,37 @@ const MenuIcon = ({ open }: { open: boolean }) => (
 type InquiryProps = {
   open: boolean;
   onClose: () => void;
+  initialContext: InquiryContext;
 };
 
-function InquiryDrawer({ open, onClose }: InquiryProps) {
+function InquiryDrawer({ open, onClose, initialContext }: InquiryProps) {
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [selectedTopic, setSelectedTopic] = useState<InquiryTopicId>(initialContext.topicId);
+  const [organisationEvent, setOrganisationEvent] = useState(initialContext.organisationEvent);
+  const [message, setMessage] = useState(initialContext.message);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    setSent(false);
+    setSubmitting(false);
+    setErrorMessage("");
+    setSelectedTopic(initialContext.topicId);
+    setOrganisationEvent(initialContext.organisationEvent);
+    setMessage(initialContext.message);
+  }, [initialContext, open]);
+
+  function updateTopic(topicId: InquiryTopicId) {
+    const nextContext = inquiryContexts[topicId];
+
+    setSelectedTopic(topicId);
+    setOrganisationEvent(nextContext.organisationEvent);
+    setMessage(nextContext.message);
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -80,10 +317,12 @@ function InquiryDrawer({ open, onClose }: InquiryProps) {
     const formData = new FormData(event.currentTarget);
     const fullName = String(formData.get("name") ?? "").trim();
     const workEmail = String(formData.get("email") ?? "").trim();
-    const organisationEvent = String(formData.get("event") ?? "").trim();
-    const message = String(formData.get("message") ?? "").trim();
+    const topicLabel =
+      inquiryTopicOptions.find((topic) => topic.id === selectedTopic)?.label ?? "General inquiry";
+    const trimmedOrganisationEvent = organisationEvent.trim();
+    const trimmedMessage = message.trim();
 
-    if (!fullName || !workEmail || !organisationEvent || !message) {
+    if (!fullName || !workEmail || !trimmedOrganisationEvent || !trimmedMessage) {
       setErrorMessage("Please complete each field before sending.");
       return;
     }
@@ -98,9 +337,9 @@ function InquiryDrawer({ open, onClose }: InquiryProps) {
     const { error } = await supabase.from("inquiries").insert({
       full_name: fullName,
       work_email: workEmail,
-      organisation_event: organisationEvent,
-      message,
-      source_page: "homepage_speaking_drawer",
+      organisation_event: `${topicLabel} — ${trimmedOrganisationEvent}`,
+      message: `Topic: ${topicLabel}\n\n${trimmedMessage}`,
+      source_page: inquiryContexts[selectedTopic].sourcePage,
     });
 
     setSubmitting(false);
@@ -145,6 +384,21 @@ function InquiryDrawer({ open, onClose }: InquiryProps) {
             </p>
             <form onSubmit={submit}>
               <label>
+                Inquiry topic
+                <select
+                  name="topic"
+                  value={selectedTopic}
+                  onChange={(event) => updateTopic(event.target.value as InquiryTopicId)}
+                  disabled={submitting}
+                >
+                  {inquiryTopicOptions.map((topic) => (
+                    <option key={topic.id} value={topic.id}>
+                      {topic.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
                 Your name
                 <input required name="name" placeholder="Full name" disabled={submitting} />
               </label>
@@ -164,6 +418,8 @@ function InquiryDrawer({ open, onClose }: InquiryProps) {
                   required
                   name="event"
                   placeholder="Event name, city, and date"
+                  value={organisationEvent}
+                  onChange={(event) => setOrganisationEvent(event.target.value)}
                   disabled={submitting}
                 />
               </label>
@@ -174,6 +430,8 @@ function InquiryDrawer({ open, onClose }: InquiryProps) {
                   name="message"
                   rows={4}
                   placeholder="Audience, format, theme, and what success looks like..."
+                  value={message}
+                  onChange={(event) => setMessage(event.target.value)}
                   disabled={submitting}
                 />
               </label>
@@ -193,10 +451,69 @@ function InquiryDrawer({ open, onClose }: InquiryProps) {
   );
 }
 
+type EditorialDrawerProps = {
+  content: ReaderContent | null;
+  onClose: () => void;
+  onInquire: (context: InquiryContext) => void;
+};
+
+function EditorialDrawer({ content, onClose, onInquire }: EditorialDrawerProps) {
+  const open = Boolean(content);
+
+  return (
+    <>
+      <button
+        className={`drawer-backdrop ${open ? "is-open" : ""}`}
+        onClick={onClose}
+        aria-label="Close reader"
+        tabIndex={open ? 0 : -1}
+      />
+      <aside
+        className={`editorial-drawer ${open ? "is-open" : ""}`}
+        aria-hidden={!open}
+        aria-labelledby={content ? "editorial-drawer-title" : undefined}
+      >
+        {content ? (
+          <>
+            <div className="drawer-top">
+              <span className="eyebrow">{content.eyebrow}</span>
+              <button className="close-button" onClick={onClose} aria-label="Close reader">
+                ×
+              </button>
+            </div>
+            <article className="reader-content">
+              {content.category && content.date ? (
+                <div className="insight-meta reader-meta">
+                  <span>{content.category}</span>
+                  <span>{content.date}</span>
+                </div>
+              ) : null}
+              <h2 id="editorial-drawer-title">{content.title}</h2>
+              {content.body.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+              {content.inquiryContext ? (
+                <button
+                  className="button button-dark reader-cta"
+                  onClick={() => onInquire(content.inquiryContext!)}
+                >
+                  Inquire about this topic <Arrow />
+                </button>
+              ) : null}
+            </article>
+          </>
+        ) : null}
+      </aside>
+    </>
+  );
+}
+
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState("All");
+  const [readerContent, setReaderContent] = useState<ReaderContent | null>(null);
+  const [inquiryContext, setInquiryContext] = useState<InquiryContext>(defaultInquiryContext);
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [newsletterStatus, setNewsletterStatus] = useState<
     "idle" | "submitting" | "success" | "duplicate" | "error"
@@ -251,29 +568,12 @@ export default function App() {
     setMenuOpen(false);
   }
 
-  const insights = [
-    {
-      category: "Leadership & Strategy",
-      date: "08.14.26",
-      title: "The discipline of deciding before the world agrees",
-      excerpt:
-        "Why the best strategic decisions often begin as a quiet commitment to a standard no one else can yet see.",
-    },
-    {
-      category: "Entrepreneurship & Business",
-      date: "06.02.26",
-      title: "Build the company your future self can still live inside",
-      excerpt:
-        "A case for designing growth around capacity, clarity, and the life you actually intend to keep.",
-    },
-    {
-      category: "Technology & Innovation",
-      date: "03.19.26",
-      title: "Human judgment is still the strategy",
-      excerpt:
-        "Technology can accelerate a system. It cannot decide which future is worth accelerating toward.",
-    },
-  ];
+  function openInquiry(context: InquiryContext) {
+    setInquiryContext(context);
+    setReaderContent(null);
+    setDrawerOpen(true);
+    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   const visibleInsights =
     activeFilter === "All"
@@ -330,15 +630,14 @@ export default function App() {
               move. My work is an invitation to choose your direction—and build from conviction.
             </p>
             <div className="hero-actions">
-              <button className="button button-dark" onClick={() => setDrawerOpen(true)}>
+              <button
+                className="button button-dark"
+                onClick={() => openInquiry(inquiryContexts["speaking-2027"])}
+              >
                 Book Veev for 2027 <Arrow />
                 <br />
               </button>
-              <a
-                className="text-link"
-                href="#about"
-                onClick={closeMenu}
-              >
+              <a className="text-link" href="#about" onClick={closeMenu}>
                 Enter the world of Veev <Arrow />
               </a>
             </div>
@@ -420,49 +719,15 @@ export default function App() {
             </p>
           </div>
           <div className="venture-list">
-            {[
-              {
-                number: "01",
-                name: "Veevly",
-                role: "Head of Brand & Product",
-                description:
-                  "An energy-adaptive wellness app shaped through identity, a values-led product vision, and community growth mechanics.",
-                problem:
-                  "Closes the gap between personal energy, daily intention, and sustainable well-being.",
-                tag: "Product & lifestyle",
-              },
-              {
-                number: "02",
-                name: "Wakapadi",
-                role: "Brand & Growth Strategist",
-                description:
-                  "Luxury travel, relocation, and a 2027 high-ticket growth roadmap across African and global experiences.",
-                problem:
-                  "Makes premium mobility more trusted, connected, and culturally intelligent.",
-                tag: "Travel & global mobility",
-              },
-              {
-                number: "03",
-                name: "Organica Beauty",
-                role: "Brand Director",
-                description:
-                  "A sustainable natural personal care identity with quiet-luxury packaging and e-commerce optimization.",
-                problem:
-                  "Bridges effective natural care, elevated presentation, and a seamless digital path to purchase.",
-                tag: "Beauty & wellness",
-              },
-              {
-                number: "04",
-                name: "Pruned Hills Realty",
-                role: "Creative Director",
-                description:
-                  "Real estate asset management, short-lets and Airbnb operations, and property positioning across Abuja and Lagos, Nigeria.",
-                problem:
-                  "Solves fragmented asset maintenance, under-optimized rental performance, and stakeholder coordination gaps. Nominee, Outstanding Realtor of the Year 2020.",
-                tag: "Real estate & hospitality",
-              },
-            ].map((venture) => (
-              <article className="venture-card" key={venture.name}>
+            {ventures.map((venture) => (
+              <a
+                className="venture-card"
+                href={venture.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Visit ${venture.name}`}
+                key={venture.name}
+              >
                 <div className="venture-number">{venture.number}</div>
                 <div>
                   <p className="eyebrow">{venture.tag}</p>
@@ -475,10 +740,10 @@ export default function App() {
                     <strong>The problem</strong> {venture.problem}
                   </small>
                 </div>
-                <a href="#contact" aria-label={`Explore ${venture.name}`}>
+                <span className="venture-card-arrow" aria-hidden="true">
                   <Arrow />
-                </a>
-              </article>
+                </span>
+              </a>
             ))}
           </div>
         </section>
@@ -524,9 +789,21 @@ export default function App() {
                 </div>
                 <h3>{insight.title}</h3>
                 <p>{insight.excerpt}</p>
-                <a className="text-link" href="#newsletter">
+                <button
+                  className="text-link"
+                  onClick={() =>
+                    setReaderContent({
+                      eyebrow: "Perspective",
+                      category: insight.category,
+                      date: insight.date,
+                      title: insight.title,
+                      body: insight.body,
+                      inquiryContext: insight.inquiryContext,
+                    })
+                  }
+                >
                   Read the perspective <Arrow />
-                </a>
+                </button>
               </article>
             ))}
           </div>
@@ -543,7 +820,10 @@ export default function App() {
                 Veev brings warm authority, practical frameworks, and a builder&apos;s perspective
                 to conversations about agency, growth, leadership, and the future.
               </p>
-              <button className="button button-light" onClick={() => setDrawerOpen(true)}>
+              <button
+                className="button button-light"
+                onClick={() => openInquiry(inquiryContexts["speaking-2027"])}
+              >
                 Start a speaking inquiry <Arrow />
               </button>
             </div>
@@ -595,15 +875,21 @@ export default function App() {
               evolving practice of creating a life that feels as good as it looks from the outside.
             </p>
             <div className="lifestyle-links">
-              <a href="#contact">
-                A quiet morning in Kigali <span>Journal 01</span>
-              </a>
-              <a href="#contact">
-                The ambition to be well <span>Journal 02</span>
-              </a>
-              <a href="#contact">
-                What travel teaches the strategist <span>Journal 03</span>
-              </a>
+              {journalNotes.map((note) => (
+                <button
+                  type="button"
+                  key={note.title}
+                  onClick={() =>
+                    setReaderContent({
+                      eyebrow: note.eyebrow,
+                      title: note.title,
+                      body: note.body,
+                    })
+                  }
+                >
+                  {note.title} <span>{note.eyebrow}</span>
+                </button>
+              ))}
             </div>
           </div>
         </section>
@@ -655,9 +941,12 @@ export default function App() {
                 Available for select interviews and commentary on entrepreneurship, African
                 innovation, brand building, intentional leadership, and modern ambition.
               </p>
-              <a className="text-link" href="mailto:media@vivianachebe.com">
+              <button
+                className="text-link"
+                onClick={() => openInquiry(inquiryContexts["media-kit"])}
+              >
                 Request the media kit <Arrow />
-              </a>
+              </button>
             </div>
           </div>
         </section>
@@ -717,18 +1006,18 @@ export default function App() {
             <h2>Start with a conversation.</h2>
           </div>
           <div className="contact-links">
-            <button onClick={() => setDrawerOpen(true)}>
+            <button onClick={() => openInquiry(inquiryContexts["speaking-2027"])}>
               2027 speaking <Arrow />
             </button>
-            <a href="mailto:hello@vivianachebe.com">
+            <button onClick={() => openInquiry(inquiryContexts.partnerships)}>
               Partnerships & advisory <Arrow />
-            </a>
-            <a href="mailto:hello@vivianachebe.com">
+            </button>
+            <button onClick={() => openInquiry(inquiryContexts["brand-growth"])}>
               Brand & growth strategy <Arrow />
-            </a>
-            <a href="mailto:media@vivianachebe.com">
+            </button>
+            <button onClick={() => openInquiry(inquiryContexts["press-media"])}>
               Press & media <Arrow />
-            </a>
+            </button>
           </div>
         </div>
         <div className="footer-bottom">
@@ -751,7 +1040,16 @@ export default function App() {
         </div>
       </footer>
 
-      <InquiryDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+      <EditorialDrawer
+        content={readerContent}
+        onClose={() => setReaderContent(null)}
+        onInquire={openInquiry}
+      />
+      <InquiryDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        initialContext={inquiryContext}
+      />
     </div>
   );
 }
