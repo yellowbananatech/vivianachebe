@@ -1,6 +1,13 @@
 import { FormEvent, useState } from "react";
+import { supabase } from "./lib/supabase";
 
 const navItems = ["Home", "About", "Ventures", "Insights", "Speaking", "Lifestyle", "Contact"];
+
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function isValidEmail(email: string) {
+  return emailPattern.test(email);
+}
 
 const Arrow = () => (
   <svg aria-hidden="true" viewBox="0 0 24 24" className="arrow-icon">
@@ -22,9 +29,46 @@ type InquiryProps = {
 
 function InquiryDrawer({ open, onClose }: InquiryProps) {
   const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setErrorMessage("");
+
+    const formData = new FormData(event.currentTarget);
+    const fullName = String(formData.get("name") ?? "").trim();
+    const workEmail = String(formData.get("email") ?? "").trim();
+    const organisationEvent = String(formData.get("event") ?? "").trim();
+    const message = String(formData.get("message") ?? "").trim();
+
+    if (!fullName || !workEmail || !organisationEvent || !message) {
+      setErrorMessage("Please complete each field before sending.");
+      return;
+    }
+
+    if (!isValidEmail(workEmail)) {
+      setErrorMessage("Please enter a valid work email.");
+      return;
+    }
+
+    setSubmitting(true);
+
+    const { error } = await supabase.from("inquiries").insert({
+      full_name: fullName,
+      work_email: workEmail,
+      organisation_event: organisationEvent,
+      message,
+      source_page: "homepage_speaking_drawer",
+    });
+
+    setSubmitting(false);
+
+    if (error) {
+      setErrorMessage("We could not send your inquiry just now. Please try again.");
+      return;
+    }
+
     setSent(true);
   }
 
@@ -61,15 +105,26 @@ function InquiryDrawer({ open, onClose }: InquiryProps) {
             <form onSubmit={submit}>
               <label>
                 Your name
-                <input required name="name" placeholder="Full name" />
+                <input required name="name" placeholder="Full name" disabled={submitting} />
               </label>
               <label>
                 Work email
-                <input required name="email" type="email" placeholder="name@organisation.com" />
+                <input
+                  required
+                  name="email"
+                  type="email"
+                  placeholder="name@organisation.com"
+                  disabled={submitting}
+                />
               </label>
               <label>
                 Organisation & event
-                <input required name="event" placeholder="Event name, city, and date" />
+                <input
+                  required
+                  name="event"
+                  placeholder="Event name, city, and date"
+                  disabled={submitting}
+                />
               </label>
               <label>
                 Tell us about the room
@@ -78,10 +133,16 @@ function InquiryDrawer({ open, onClose }: InquiryProps) {
                   name="message"
                   rows={4}
                   placeholder="Audience, format, theme, and what success looks like..."
+                  disabled={submitting}
                 />
               </label>
-              <button className="button button-dark drawer-submit" type="submit">
-                Send speaking inquiry <Arrow />
+              {errorMessage ? <p className="form-message error">{errorMessage}</p> : null}
+              <button
+                className="button button-dark drawer-submit"
+                type="submit"
+                disabled={submitting}
+              >
+                {submitting ? "Sending inquiry..." : "Send speaking inquiry"} <Arrow />
               </button>
             </form>
           </>
@@ -95,7 +156,55 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState("All");
-  const [subscribed, setSubscribed] = useState(false);
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterStatus, setNewsletterStatus] = useState<
+    "idle" | "submitting" | "success" | "duplicate" | "error"
+  >("idle");
+  const [newsletterMessage, setNewsletterMessage] = useState("");
+
+  const newsletterSubmitting = newsletterStatus === "submitting";
+
+  async function submitNewsletter(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const email = newsletterEmail.trim().toLowerCase();
+
+    if (!email) {
+      setNewsletterStatus("error");
+      setNewsletterMessage("Please enter your email address.");
+      return;
+    }
+
+    if (!isValidEmail(email)) {
+      setNewsletterStatus("error");
+      setNewsletterMessage("Please enter a valid email address.");
+      return;
+    }
+
+    setNewsletterStatus("submitting");
+    setNewsletterMessage("");
+
+    const { error } = await supabase.from("newsletter_subscribers").insert({
+      email,
+      source: "homepage_newsletter",
+    });
+
+    if (error?.code === "23505") {
+      setNewsletterStatus("duplicate");
+      setNewsletterMessage("You're already on the list.");
+      return;
+    }
+
+    if (error) {
+      setNewsletterStatus("error");
+      setNewsletterMessage("We could not subscribe you just now. Please try again.");
+      return;
+    }
+
+    setNewsletterEmail("");
+    setNewsletterStatus("success");
+    setNewsletterMessage("You're subscribed.");
+  }
 
   function goTo(id: string) {
     setMenuOpen(false);
@@ -385,8 +494,8 @@ export default function App() {
             </div>
             <div className="speaking-intro">
               <p>
-                Veev brings warm authority, practical frameworks, and a builder&apos;s perspective to
-                conversations about agency, growth, leadership, and the future.
+                Veev brings warm authority, practical frameworks, and a builder&apos;s perspective
+                to conversations about agency, growth, leadership, and the future.
               </p>
               <button className="button button-light" onClick={() => setDrawerOpen(true)}>
                 Start a speaking inquiry <Arrow />
@@ -512,26 +621,46 @@ export default function App() {
             <p className="eyebrow">A considered note, occasionally</p>
             <h2 id="newsletter-heading">Ideas for building well—and living fully.</h2>
           </div>
-          {subscribed ? (
-            <p className="subscribed-message">
-              You&apos;re on the list. The next note will meet you in your inbox.
-            </p>
-          ) : (
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                setSubscribed(true);
-              }}
-            >
+          <div className="newsletter-form-wrap">
+            <form onSubmit={submitNewsletter}>
               <label className="sr-only" htmlFor="newsletter-email">
                 Email address
               </label>
-              <input id="newsletter-email" required type="email" placeholder="Your email address" />
-              <button type="submit" aria-label="Subscribe to newsletter">
-                <Arrow />
+              <input
+                id="newsletter-email"
+                required
+                type="email"
+                placeholder="Your email address"
+                value={newsletterEmail}
+                onChange={(event) => {
+                  setNewsletterEmail(event.target.value);
+                  if (newsletterStatus !== "submitting") {
+                    setNewsletterStatus("idle");
+                    setNewsletterMessage("");
+                  }
+                }}
+                disabled={newsletterSubmitting}
+              />
+              <button
+                type="submit"
+                aria-label="Subscribe to newsletter"
+                disabled={newsletterSubmitting}
+                aria-busy={newsletterSubmitting}
+              >
+                {newsletterSubmitting ? "..." : <Arrow />}
               </button>
             </form>
-          )}
+            {newsletterMessage ? (
+              <p
+                className={`newsletter-message ${
+                  newsletterStatus === "error" ? "error" : "success"
+                }`}
+                role={newsletterStatus === "error" ? "alert" : "status"}
+              >
+                {newsletterMessage}
+              </p>
+            ) : null}
+          </div>
         </section>
       </main>
 

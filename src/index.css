@@ -188,6 +188,11 @@
 .button:hover {
   transform: translateY(-2px);
 }
+.button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+  transform: none;
+}
 .button-dark {
   background: var(--aubergine);
   color: var(--soft-ivory);
@@ -734,6 +739,9 @@
   display: flex;
   border-bottom: 1px solid var(--aubergine);
 }
+.newsletter-form-wrap {
+  align-self: end;
+}
 .newsletter input {
   width: 100%;
   border: 0;
@@ -749,6 +757,19 @@
   border: 0;
   background: transparent;
   padding: 15px;
+  color: var(--aubergine);
+}
+.newsletter form button:disabled,
+.newsletter input:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+.newsletter-message {
+  margin-top: 14px;
+  color: var(--plum);
+  font-size: 14px;
+}
+.newsletter-message.error {
   color: var(--aubergine);
 }
 .subscribed-message {
@@ -904,6 +925,19 @@
   font-family: var(--sans);
   font-size: 14px;
   resize: vertical;
+}
+.inquiry-drawer input:disabled,
+.inquiry-drawer textarea:disabled {
+  opacity: 0.65;
+}
+.form-message {
+  margin-top: 18px;
+  color: var(--plum);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.form-message.error {
+  color: var(--aubergine);
 }
 .drawer-submit {
   width: 100%;
